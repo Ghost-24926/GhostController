@@ -1,8 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
+
+import static com.pedropathing.ivy.Scheduler.schedule;
+
+import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Servo;
+
 import org.firstinspires.ftc.teamcode.mechanisms.Base;
 import org.firstinspires.ftc.teamcode.util.CalculateVelocity;
 import org.firstinspires.ftc.teamcode.util.Matrix;
@@ -14,12 +20,14 @@ public class MainTeleOp extends LinearOpMode {
     private Base base = new Base();
     Matrix matrix = new Matrix(4, 1);
     GoBildaPinpointDriver pc;
+    Servo lopata;
+    int b = 0;
 
     @Override
     public void runOpMode() throws InterruptedException {
         base.init(hardwareMap);
-
-        pc = (GoBildaPinpointDriver) base.getDevice("pc");
+        pc = hardwareMap.get(GoBildaPinpointDriver.class, "pc");
+        lopata = hardwareMap.get(Servo.class, "lopata");
 
         telemetry.addLine("ya gotov sosat'");
         telemetry.update();
@@ -28,15 +36,12 @@ public class MainTeleOp extends LinearOpMode {
         WheelVelocity wheelVelocity = new WheelVelocity(0.1675, 0.1225, 0.053);
 
         waitForStart();
+        schedule(base.driveLol(gamepad1));
+        lopata.setPosition(0);
 
         while (opModeIsActive()) {
             pc.update();
-            float x = gamepad1.left_stick_x;
-            float y = -gamepad1.left_stick_y;
-            float r = -gamepad1.left_trigger + gamepad1.right_trigger;
-
-            base.move(x, y, r);
-
+            Scheduler.execute();
             double vx = velocity.getVx();
             double vy = velocity.getVy();
             double vo = velocity.getOmega();

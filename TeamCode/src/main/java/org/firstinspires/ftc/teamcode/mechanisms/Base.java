@@ -1,11 +1,12 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
-
+import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareDevice;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.mechanism.Mechanism;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,8 +24,6 @@ public class Base implements  Mechanism{
         rf = hardwareMap.get(DcMotor.class, "rf");
         lb = hardwareMap.get(DcMotor.class, "lb");
         rb = hardwareMap.get(DcMotor.class, "rb");
-        zov = hardwareMap.get(DcMotor.class, "zov");
-        pc = hardwareMap.get(GoBildaPinpointDriver.class, "pc");
         lf.setDirection(DcMotor.Direction.FORWARD);
         rf.setDirection(DcMotor.Direction.REVERSE);
         rb.setDirection(DcMotor.Direction.REVERSE);
@@ -36,7 +35,6 @@ public class Base implements  Mechanism{
         devices.add(rf);
         devices.add(lb);
         devices.add(rb);
-        devices.add(zov);
         devices.add(pc);
     }
 
@@ -56,12 +54,26 @@ public class Base implements  Mechanism{
         lb.setPower(lbPower);
         rb.setPower(rbPower);
     }
+    public void stop(){
+        move(0,0,0);
+    }
+    public Command driveLol(Gamepad gamepad){
+        return Command.build()
+                .setExecute(() -> {
+                    float x = gamepad.left_stick_x;
+                    float y = -gamepad.left_stick_y;
+                    float r = -gamepad.left_trigger + gamepad.right_trigger;
+                    move(x, y, r);
+                })
+                .setEnd(endCondition -> stop())
+                .requiring(this);
+    }
     @Override
     public List<HardwareDevice> getDevices() {
         return devices;
     }
 
-    public HardwareDevice getDevice(String pc) {
+    public HardwareDevice getDevice(String name) {
         return null;
     }
 }
