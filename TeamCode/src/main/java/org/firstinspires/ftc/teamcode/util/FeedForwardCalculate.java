@@ -29,7 +29,7 @@ public class FeedForwardCalculate {
 
     /** Возвращает kV · target + kA. */
     public double calculate(){
-        output = (feedForwardCoefs.getkV() * target + feedForwardCoefs.getkS()  * Math.signum(target) );
+        output = (feedForwardCoefs.getkV() * target + feedForwardCoefs.getkS());
         return output;
     }
 }
