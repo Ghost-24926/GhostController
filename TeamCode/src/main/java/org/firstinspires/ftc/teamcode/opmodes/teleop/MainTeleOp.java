@@ -46,7 +46,7 @@ public class MainTeleOp extends LinearOpMode {
         lopata = hardwareMap.get(Servo.class, "lopata");
         siska = hardwareMap.get(DcMotorEx.class, "siska");
 
-        telemetry.addLine("ya gotov sosat'");
+        telemetry.addLine("ya gotov fidit'");
         telemetry.update();
 
         CalculateVelocity velocity = new CalculateVelocity(pc, 0.024, 0.025, 0.012, 1, -1);
