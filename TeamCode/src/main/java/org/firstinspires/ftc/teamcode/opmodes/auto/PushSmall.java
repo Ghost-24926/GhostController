@@ -34,7 +34,7 @@ public class PushSmall extends LinearOpMode {
         rb.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         // До старта матча можно проверить звук, не трогая привод.
-        while (opModeInInit()) {
+        while (opModeInInit()) {    // убери. а не то я реально подходить перестану.
             sounds[0] = "kolya";
             SoundPlayer.PlaySoundParams par = new SoundPlayer.PlaySoundParams();
             par.loopControl = 0;
