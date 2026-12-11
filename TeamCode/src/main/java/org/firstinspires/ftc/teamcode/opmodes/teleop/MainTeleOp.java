@@ -28,7 +28,7 @@ public class MainTeleOp extends LinearOpMode {
     Matrix matrix = new Matrix(4, 1);
     GoBildaPinpointDriver pc;
     Servo lopata;
-    DcMotorEx siska, zov;
+    DcMotorEx siska, zov, kyskyskys;
     int b = 0, a = 0;
     public static float kV = 1 /6000f, kS = 0.03f;
     public static float kP=0.005f, kD=0, kI=0;
@@ -43,8 +43,8 @@ public class MainTeleOp extends LinearOpMode {
         base.init(hardwareMap);
         pc = hardwareMap.get(GoBildaPinpointDriver.class, "pc");
         zov = hardwareMap.get(DcMotorEx.class, "zov");
-        lopata = hardwareMap.get(Servo.class, "lopata");
         siska = hardwareMap.get(DcMotorEx.class, "siska");
+        kyskyskys = hardwareMap.get(DcMotorEx.class, "kyskyskys");
 
         telemetry.addLine("ya gotov fidit'");
         telemetry.update();
@@ -67,19 +67,6 @@ public class MainTeleOp extends LinearOpMode {
             ffc.updateFeedCoefs(ff);
             pdcc.updateCoefs(pdc);
             Scheduler.execute();
-            if(b == 0){
-                if(gamepad1.b){
-                    lopata.setPosition(0);
-                    b = 1;
-                    sleep(300);
-                }
-            }else{
-                if(gamepad1.b){
-                    lopata.setPosition(0.15);
-                    b = 0;
-                    sleep(300);
-                }
-            }
             if(a == 0){
                 if(gamepad1.a){
                     ffc.setTarget(3200);
@@ -95,11 +82,20 @@ public class MainTeleOp extends LinearOpMode {
                     sleep(300);
                 }
             }
-            if(gamepad1.left_bumper){
-                siska.setPower(0.9);
-            }
-            else{
-                siska.setPower(0);
+            if (b == 0){
+                if (gamepad1.b){
+                    siska.setPower(0.6);
+                    kyskyskys.setPower(0.6);
+                    b = 1;
+                    sleep(300);
+                }
+            }else{
+                if(gamepad1.b){
+                    siska.setPower(0);
+                    kyskyskys.setPower(0);
+                    b = 0;
+                    sleep(300);
+                }
             }
             double vx = velocity.getVx();
             double vy = velocity.getVy();
