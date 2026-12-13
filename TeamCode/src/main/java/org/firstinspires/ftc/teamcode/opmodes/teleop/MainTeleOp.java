@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Base;
@@ -28,7 +29,7 @@ public class MainTeleOp extends LinearOpMode {
     Matrix matrix = new Matrix(4, 1);
     GoBildaPinpointDriver pc;
     Servo lopata;
-    DcMotorEx siska, zov, kyskyskys;
+    DcMotorEx siska, zov, kyskyskys, st;
     int b = 0, a = 0;
     public static float kV = 1 /6000f, kS = 0.03f;
     public static float kP=0.005f, kD=0, kI=0;
@@ -45,6 +46,8 @@ public class MainTeleOp extends LinearOpMode {
         zov = hardwareMap.get(DcMotorEx.class, "zov");
         siska = hardwareMap.get(DcMotorEx.class, "siska");
         kyskyskys = hardwareMap.get(DcMotorEx.class, "kyskyskys");
+        st = hardwareMap.get(DcMotorEx.class, "st");
+        zov.setDirection(DcMotorSimple.Direction.REVERSE);
 
         telemetry.addLine("ya gotov fidit'");
         telemetry.update();
@@ -54,7 +57,6 @@ public class MainTeleOp extends LinearOpMode {
 
         waitForStart();
         schedule(base.driveLol(gamepad1));
-        lopata.setPosition(0.15);
 
         while (opModeIsActive()) {
 
@@ -96,6 +98,13 @@ public class MainTeleOp extends LinearOpMode {
                     b = 0;
                     sleep(300);
                 }
+            }
+            if (gamepad1.b){
+                st.setPower(1);
+                sleep(300);
+            }else {
+                st.setPower(0);
+                sleep(300);
             }
             double vx = velocity.getVx();
             double vy = velocity.getVy();
