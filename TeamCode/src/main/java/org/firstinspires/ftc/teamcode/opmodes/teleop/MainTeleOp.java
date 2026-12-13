@@ -36,8 +36,6 @@ public class MainTeleOp extends LinearOpMode {
 
     FeedForwardCoefs ff = new FeedForwardCoefs(kV, kS);
     FeedForwardCalculate ffc = new FeedForwardCalculate(ff);
-    PIDCoefficents pdc = new PIDCoefficents(kP, kI, kD);
-    PIDCalculate pdcc = new PIDCalculate(pdc);
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -60,36 +58,30 @@ public class MainTeleOp extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            pc.update();
+//            pc.update();
             ff.setkS(kS);
             ff.setkV(kV);
-            pdc.setkP(kP);
-            pdc.setkD(kD);
-            pdc.setkI(kI);
             ffc.updateFeedCoefs(ff);
-            pdcc.updateCoefs(pdc);
             Scheduler.execute();
             if(a == 0){
                 if(gamepad1.a){
-                    ffc.setTarget(3200);
-                    pdcc.updateTarget(3200);
+                    ffc.setTarget(6000);
                     a = 1;
-                    sleep(300);
+                    sleep(200);
                 }
             }else{
                 if(gamepad1.a){
                     ffc.setTarget(0);
-                    pdcc.updateTarget(0);
                     a = 0;
-                    sleep(300);
+                    sleep(200);
                 }
             }
             if (b == 0){
                 if (gamepad1.b){
-                    siska.setPower(0.6);
-                    kyskyskys.setPower(0.6);
+                    siska.setPower(-0.6);
+                    kyskyskys.setPower(-0.8);
                     b = 1;
-                    sleep(300);
+                    sleep(200);
                 }
             }else{
                 if(gamepad1.b){
@@ -99,24 +91,23 @@ public class MainTeleOp extends LinearOpMode {
                     sleep(300);
                 }
             }
-            if (gamepad1.b){
-                st.setPower(1);
+            if (gamepad1.y){
+                st.setPower(-1);
                 sleep(300);
             }else {
                 st.setPower(0);
-                sleep(300);
             }
-            double vx = velocity.getVx();
-            double vy = velocity.getVy();
-            double vo = velocity.getOmega();
+            
+//            double vx = velocity.getVx();
+//            double vy = velocity.getVy();
+//            double vo = velocity.getOmega();
 
-            matrix = wheelVelocity.omegasMat(vx, vy, vo);
-            pdcc.updateCurrent((float) (zov.getVelocity()*60/28));
-            double ffcc = ffc.calculate() + pdcc.calculate();
-            telemetry.addData("vx", vx);
-            telemetry.addData("vy", vy);
-            telemetry.addData("vo", vo);
-            telemetry.addData("r", 1 / wheelVelocity.r);
+//            matrix = wheelVelocity.omegasMat(vx, vy, vo);
+            double ffcc = ffc.calculate();
+//            telemetry.addData("vx", vx);
+//            telemetry.addData("vy", vy);
+//            telemetry.addData("vo", vo);
+//            telemetry.addData("r", 1 / wheelVelocity.r);
             telemetry.addData("ff", zov.getVelocity()*60/28);
             telemetry.addData("ffc", ffcc);
             telemetry.update();

@@ -27,3 +27,6 @@ android {
 dependencies {
     implementation project(':FtcRobotController')
 }
+configurations.configureEach {
+
+}
