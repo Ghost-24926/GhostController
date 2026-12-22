@@ -46,6 +46,7 @@ public class MainTeleOp extends LinearOpMode {
         kyskyskys = hardwareMap.get(DcMotorEx.class, "kyskyskys");
         st = hardwareMap.get(DcMotorEx.class, "st");
         zov.setDirection(DcMotorSimple.Direction.REVERSE);
+        st.setDirection(DcMotorSimple.Direction.REVERSE);
 
         telemetry.addLine("ya gotov fidit'");
         telemetry.update();
