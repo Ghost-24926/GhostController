@@ -31,7 +31,7 @@ public class MainTeleOp extends LinearOpMode {
     Servo lopata;
     DcMotorEx siska, zov, kyskyskys, st;
     int b = 0, a = 0;
-    public static float kV = 1 /6000f, kS = 0.03f, tg = 3000;
+    public static float kV = 1 /6000f, kS = 0.03f, tg = 4000;
     public static float kP=0.005f, kD=0, kI=0;
 
     FeedForwardCoefs ff = new FeedForwardCoefs(kV, kS);
