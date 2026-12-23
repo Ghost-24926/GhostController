@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
  * И в init, и после старта dpad вправо проигрывает raw-звук "kolya".
  */
 @Autonomous
-public class PushSmall extends LinearOpMode {
+public class TeammateSolo extends LinearOpMode {
     DcMotor lf, rf, lb, rb, zov;
     /** Имя ресурса в res/raw, который ищем через getIdentifier. */
     String[] sounds = new String[1];

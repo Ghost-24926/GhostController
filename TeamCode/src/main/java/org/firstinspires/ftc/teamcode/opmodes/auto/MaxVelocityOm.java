@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
@@ -13,6 +14,7 @@ import org.firstinspires.ftc.teamcode.util.CalculateVelocity;
  * пишется ω, снятая один раз до разгона.
  */
 @Autonomous
+@Disabled
 public class MaxVelocityOm extends LinearOpMode {
     /** Приводы меканума: lf/rf/lb/rb. zov — отдельный механизм, здесь не используется. */
     DcMotor lf, rf, lb, rb, zov;

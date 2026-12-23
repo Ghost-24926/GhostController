@@ -80,7 +80,7 @@ public class MainTeleOp extends LinearOpMode {
             if (b == 0){
                 if (gamepad1.b){
                     siska.setPower(-0.6);
-                    kyskyskys.setPower(-0.8);
+                    kyskyskys.setPower(-0.6);
                     b = 1;
                     sleep(200);
                 }
@@ -93,7 +93,7 @@ public class MainTeleOp extends LinearOpMode {
                 }
             }
             if (gamepad1.y){
-                st.setPower(-1);
+                st.setPower(-0.2);
                 sleep(300);
             }else {
                 st.setPower(0);

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
@@ -12,6 +13,7 @@ import org.firstinspires.ftc.teamcode.util.CalculateVelocity;
  * Отличие от заезда по X: левое переднее колесо крутится назад, чтобы получить боковое движение.
  */
 @Autonomous
+@Disabled
 public class MaxVelocityY extends LinearOpMode {
     DcMotor lf, rf, lb, rb, zov;
     GoBildaPinpointDriver pc;
