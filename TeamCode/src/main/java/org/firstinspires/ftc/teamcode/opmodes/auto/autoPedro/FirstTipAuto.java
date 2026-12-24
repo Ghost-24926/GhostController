@@ -32,6 +32,7 @@ public class FirstTipAuto extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+
                 follow(follower, path1())
         );
     }
