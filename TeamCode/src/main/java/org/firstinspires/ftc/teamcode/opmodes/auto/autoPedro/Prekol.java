@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto.autoPedro;
 
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -19,7 +18,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous
-public class prekol extends LinearOpMode {
+public class Prekol extends LinearOpMode {
 
     private Follower follower;
 
