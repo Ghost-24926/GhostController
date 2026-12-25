@@ -28,14 +28,15 @@ public class MainTeleOp extends LinearOpMode {
     private Base base = new Base();
     Matrix matrix = new Matrix(4, 1);
     GoBildaPinpointDriver pc;
-    Servo lopata;
-    DcMotorEx siska, zov, kyskyskys, st;
+    DcMotorEx siska, zov, bridge, sur;
     int b = 0, a = 0;
-    public static float kV = 1 /6000f, kS = 0.03f, tg = 4000;
+    public static float kV = 1 /6000f, kS = 0.03f, tg = 3300;
     public static float kP=0.005f, kD=0, kI=0;
 
     FeedForwardCoefs ff = new FeedForwardCoefs(kV, kS);
     FeedForwardCalculate ffc = new FeedForwardCalculate(ff);
+    PIDCoefficents pd = new PIDCoefficents(kP, kI, kD);
+    PIDCalculate pdc = new PIDCalculate(pd);
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -43,10 +44,10 @@ public class MainTeleOp extends LinearOpMode {
         pc = hardwareMap.get(GoBildaPinpointDriver.class, "pc");
         zov = hardwareMap.get(DcMotorEx.class, "zov");
         siska = hardwareMap.get(DcMotorEx.class, "siska");
-        kyskyskys = hardwareMap.get(DcMotorEx.class, "kyskyskys");
-        st = hardwareMap.get(DcMotorEx.class, "st");
+        bridge = hardwareMap.get(DcMotorEx.class, "bridge");
+        sur = hardwareMap.get(DcMotorEx.class, "sur");
         zov.setDirection(DcMotorSimple.Direction.REVERSE);
-        st.setDirection(DcMotorSimple.Direction.REVERSE);
+        sur.setDirection(DcMotorSimple.Direction.REVERSE);
 
         telemetry.addLine("ya gotov fidit'");
         telemetry.update();
@@ -62,17 +63,23 @@ public class MainTeleOp extends LinearOpMode {
 //            pc.update();
             ff.setkS(kS);
             ff.setkV(kV);
+            pd.setkD(kD);
+            pd.setkP(kP);
+            pd.setkI(kI);
             ffc.updateFeedCoefs(ff);
+            pdc.updateCoefs(pd);
             Scheduler.execute();
             if(a == 0){
                 if(gamepad1.a){
                     ffc.setTarget(tg);
+                    pdc.updateTarget(tg);
                     a = 1;
                     sleep(200);
                 }
             }else{
                 if(gamepad1.a){
                     ffc.setTarget(0);
+                    pdc.updateTarget(0);
                     a = 0;
                     sleep(200);
                 }
@@ -80,23 +87,23 @@ public class MainTeleOp extends LinearOpMode {
             if (b == 0){
                 if (gamepad1.b){
                     siska.setPower(-0.6);
-                    kyskyskys.setPower(-0.6);
+                    bridge.setPower(-0.6);
                     b = 1;
                     sleep(200);
                 }
             }else{
                 if(gamepad1.b){
                     siska.setPower(0);
-                    kyskyskys.setPower(0);
+                    bridge.setPower(0);
                     b = 0;
                     sleep(300);
                 }
             }
             if (gamepad1.y){
-                st.setPower(-0.2);
+                sur.setPower(-0.16);
                 sleep(300);
             }else {
-                st.setPower(0);
+                sur.setPower(0);
             }
             
 //            double vx = velocity.getVx();
@@ -104,7 +111,8 @@ public class MainTeleOp extends LinearOpMode {
 //            double vo = velocity.getOmega();
 
 //            matrix = wheelVelocity.omegasMat(vx, vy, vo);
-            double ffcc = ffc.calculate();
+            pdc.updateCurrent((float) (zov.getVelocity()*60/28));
+            double ffcc = ffc.calculate() + pdc.calculate();
 //            telemetry.addData("vx", vx);
 //            telemetry.addData("vy", vy);
 //            telemetry.addData("vo", vo);

@@ -31,8 +31,8 @@ import java.time.Instant;
 public class SecondTipAuto extends LinearOpMode {
 
     private Follower follower;
-    DcMotorEx zov, kyskyskys, st;
-    public static float kV = 1 /6000f, kS = 0.03f, tg = 4000;
+    DcMotorEx zov, bridge, sur;
+    public static float kV = 1 /6000f, kS = 0.03f, tg = 3300;
     public static float kP=0.005f, kD=0, kI=0;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
@@ -59,19 +59,19 @@ public class SecondTipAuto extends LinearOpMode {
     }
     public Command Zaxvat(){
         return  instant(() ->
-                st.setPower(0.2));
+                sur.setPower(0.16));
     }
     public Command NeZaxvat(){
         return  instant(()->
-                st.setPower(0));
+                sur.setPower(0));
     }
     public  Command RezinkiDo(){
         return instant(()->
-                kyskyskys.setPower(-0.6));
+                bridge.setPower(-0.6));
     }
     public Command Rezinkiposle(){
         return  instant(()->
-                kyskyskys.setPower(0));
+                bridge.setPower(0));
     }
     // Autonomous routine
     public Command autoRoutine() {
@@ -95,8 +95,8 @@ public class SecondTipAuto extends LinearOpMode {
     @Override
     public void runOpMode() {
         zov = hardwareMap.get(DcMotorEx.class,"zov");
-        kyskyskys = hardwareMap.get(DcMotorEx.class,"kyskyskys");
-        st = hardwareMap.get(DcMotorEx.class,"st");
+        bridge = hardwareMap.get(DcMotorEx.class,"bridge");
+        sur = hardwareMap.get(DcMotorEx.class,"sur");
         zov.setDirection(DcMotorSimple.Direction.REVERSE);
         Scheduler.reset();
         follower = Constants.create(hardwareMap);

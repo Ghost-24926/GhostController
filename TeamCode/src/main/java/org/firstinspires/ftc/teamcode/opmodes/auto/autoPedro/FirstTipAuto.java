@@ -29,7 +29,7 @@ import org.firstinspires.ftc.teamcode.util.PIDCalculate;
 public class FirstTipAuto extends LinearOpMode {
 
     private Follower follower;
-    DcMotorEx zov, kyskyskys, st;
+    DcMotorEx zov, bridge, sur;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -56,19 +56,19 @@ public class FirstTipAuto extends LinearOpMode {
     }
     public Command Zaxvat(){
         return  instant(() ->
-                st.setPower(0.16));
+                sur.setPower(0.16));
     }
     public Command NeZaxvat(){
         return  instant(()->
-                st.setPower(0));
+                sur.setPower(0));
     }
     public  Command RezinkiDo(){
         return instant(()->
-                kyskyskys.setPower(-0.6));
+                bridge.setPower(-0.6));
     }
     public Command Rezinkiposle(){
         return  instant(()->
-                kyskyskys.setPower(0));
+                bridge.setPower(0));
     }
 
     // Autonomous routine
@@ -93,8 +93,8 @@ public class FirstTipAuto extends LinearOpMode {
     @Override
     public void runOpMode() {
         zov = hardwareMap.get(DcMotorEx.class,"zov");
-        kyskyskys = hardwareMap.get(DcMotorEx.class,"kyskyskys");
-        st = hardwareMap.get(DcMotorEx.class,"st");
+        bridge = hardwareMap.get(DcMotorEx.class,"bridge");
+        sur = hardwareMap.get(DcMotorEx.class,"sur");
         zov.setDirection(DcMotorSimple.Direction.REVERSE);
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
