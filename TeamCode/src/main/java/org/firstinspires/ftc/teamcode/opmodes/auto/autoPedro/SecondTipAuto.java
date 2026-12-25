@@ -16,9 +16,14 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.util.Coefs.FeedForwardCoefs;
+import org.firstinspires.ftc.teamcode.util.Coefs.PIDCoefficents;
+import org.firstinspires.ftc.teamcode.util.FeedForwardCalculate;
+import org.firstinspires.ftc.teamcode.util.PIDCalculate;
 
 import java.time.Instant;
 
@@ -26,21 +31,31 @@ import java.time.Instant;
 public class SecondTipAuto extends LinearOpMode {
 
     private Follower follower;
-    DcMotor zov, kyskyskys, st;
+    DcMotorEx zov, kyskyskys, st;
+    public static float kV = 1 /6000f, kS = 0.03f, tg = 4000;
+    public static float kP=0.005f, kD=0, kI=0;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(59.6703, 132.9836, 90);
     private final Pose path1 = poseFactory.of(14.2744, 122.3488, 0);
     private final Pose path1Control1 = poseFactory.of(44.233, 109.6971, 0);
+    FeedForwardCoefs ff = new FeedForwardCoefs(kV, kS);
+    FeedForwardCalculate ffc = new FeedForwardCalculate(ff);
+    PIDCoefficents pd = new PIDCoefficents(kP, kI, kD);
+    PIDCalculate pdc = new PIDCalculate(pd);
 
     public Command ShooterON(){
-        return instant(() ->
-                zov.setPower(-1.0));
+        return instant(() ->{
+                ffc.setTarget(tg);
+                pdc.updateTarget(tg);
+    });
     }
     public Command ShooterSTOP(){
-        return  instant(()->
-                zov.setPower(0.0));
+        return instant(() ->{
+            ffc.setTarget(0);
+            pdc.updateTarget(0);
+        });
     }
     public Command Zaxvat(){
         return  instant(() ->
@@ -67,7 +82,7 @@ public class SecondTipAuto extends LinearOpMode {
                         ShooterON(),
                         RezinkiDo(),
                         Zaxvat(),
-                        waitMs(10000)
+                        waitMs(5000)
                 ),
                 ShooterSTOP(),
                 Rezinkiposle(),
@@ -79,9 +94,10 @@ public class SecondTipAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        zov = hardwareMap.get(DcMotor.class,"zov");
-        kyskyskys = hardwareMap.get(DcMotor.class,"kyskyskys");
-        st = hardwareMap.get(DcMotor.class,"st");
+        zov = hardwareMap.get(DcMotorEx.class,"zov");
+        kyskyskys = hardwareMap.get(DcMotorEx.class,"kyskyskys");
+        st = hardwareMap.get(DcMotorEx.class,"st");
+        zov.setDirection(DcMotorSimple.Direction.REVERSE);
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
@@ -91,6 +107,13 @@ public class SecondTipAuto extends LinearOpMode {
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
+            ff.setkS(kS);
+            ff.setkV(kV);
+            pd.setkD(kD);
+            pd.setkP(kP);
+            pd.setkI(kI);
+            ffc.updateFeedCoefs(ff);
+            pdc.updateCoefs(pd);
             follower.update();
             Scheduler.execute();
 
@@ -102,7 +125,9 @@ public class SecondTipAuto extends LinearOpMode {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
-
+            pdc.updateCurrent((float) (zov.getVelocity()*60/28));
+            double ffcc = ffc.calculate() + pdc.calculate();
+            zov.setPower(ffcc);
             telemetry.update();
         }
     }
