@@ -30,13 +30,15 @@ public class MainTeleOp extends LinearOpMode {
     GoBildaPinpointDriver pc;
     DcMotorEx siska, zov, bridge, sur;
     int b = 0, a = 0;
-    public static float kV = 1 /6000f, kS = 0.03f, tg = 3300;
-    public static float kP=0.005f, kD=0, kI=0;
-
+    public static float kV = 1 /6000f, kS = 0.03f, tg = 0, tgb = 0, tgs = 0;
+    public static float kPs=0.001125f, kDs=0.000006f, kIs=0;
+    public static float kPb=0.001f, kDb=0, kIb=0;
+    PIDCoefficents pdb = new PIDCoefficents(kPb, kIb, kDb);
+    PIDCalculate pdbc = new PIDCalculate(pdb);
     FeedForwardCoefs ff = new FeedForwardCoefs(kV, kS);
     FeedForwardCalculate ffc = new FeedForwardCalculate(ff);
-    PIDCoefficents pd = new PIDCoefficents(kP, kI, kD);
-    PIDCalculate pdc = new PIDCalculate(pd);
+    PIDCoefficents pds = new PIDCoefficents(kPs, kIs, kDs);
+    PIDCalculate pdss = new PIDCalculate(pds);
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -52,49 +54,49 @@ public class MainTeleOp extends LinearOpMode {
         telemetry.addLine("ya gotov fidit'");
         telemetry.update();
 
-        CalculateVelocity velocity = new CalculateVelocity(pc, 0.024, 0.025, 0.012, 1, -1);
-        WheelVelocity wheelVelocity = new WheelVelocity(0.1675, 0.1225, 0.053);
-
         waitForStart();
         schedule(base.driveLol(gamepad1));
 
         while (opModeIsActive()) {
-
 //            pc.update();
             ff.setkS(kS);
             ff.setkV(kV);
-            pd.setkD(kD);
-            pd.setkP(kP);
-            pd.setkI(kI);
+            pds.setkD(kDs);
+            pds.setkP(kPs);
+            pds.setkI(kIs);
             ffc.updateFeedCoefs(ff);
-            pdc.updateCoefs(pd);
+            pdss.updateCoefs(pds);
+            pdb.setkD(kDb);
+            pdb.setkP(kPb);
+            pdb.setkI(kIb);
+            pdbc.updateCoefs(pdb);
             Scheduler.execute();
             if(a == 0){
                 if(gamepad1.a){
-                    ffc.setTarget(tg);
-                    pdc.updateTarget(tg);
+                    tg = 3300;
+
                     a = 1;
                     sleep(200);
                 }
             }else{
                 if(gamepad1.a){
-                    ffc.setTarget(0);
-                    pdc.updateTarget(0);
+                    tg = 0;
+
                     a = 0;
                     sleep(200);
                 }
             }
             if (b == 0){
                 if (gamepad1.b){
-                    siska.setPower(-0.6);
-                    bridge.setPower(-0.6);
+                    tgb = -400;
+                    tgs = (float) -0.6;
                     b = 1;
                     sleep(200);
                 }
             }else{
                 if(gamepad1.b){
-                    siska.setPower(0);
-                    bridge.setPower(0);
+                    tgb = 0;
+                    tgs = 0;
                     b = 0;
                     sleep(300);
                 }
@@ -111,16 +113,26 @@ public class MainTeleOp extends LinearOpMode {
 //            double vo = velocity.getOmega();
 
 //            matrix = wheelVelocity.omegasMat(vx, vy, vo);
-            pdc.updateCurrent((float) (zov.getVelocity()*60/28));
-            double ffcc = ffc.calculate() + pdc.calculate();
+            pdss.updateTarget(tg);
+            ffc.setTarget(tg);
+            pdbc.updateTarget(tgb);
+            siska.setPower(tgs);
+            pdbc.updateCurrent((float) (bridge.getVelocity()*60/28/5));
+            pdss.updateCurrent((float) (zov.getVelocity()*60/28));
+            double ffcc = ffc.calculate() + pdss.calculate();
+            double bcc = pdbc.calculate();
 //            telemetry.addData("vx", vx);
 //            telemetry.addData("vy", vy);
 //            telemetry.addData("vo", vo);
 //            telemetry.addData("r", 1 / wheelVelocity.r);
             telemetry.addData("ff", zov.getVelocity()*60/28);
             telemetry.addData("ffc", ffcc);
+            telemetry.addData("pdb", bridge.getVelocity()*60/28/5);
+            telemetry.addData("bcc", bcc);
+            telemetry.addData("tgb", tgb);
             telemetry.update();
             zov.setPower(ffcc);
+            bridge.setPower(bcc);
         }
     }
 }

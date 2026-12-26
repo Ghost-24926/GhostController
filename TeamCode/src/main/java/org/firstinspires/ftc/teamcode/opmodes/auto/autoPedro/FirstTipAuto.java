@@ -36,22 +36,25 @@ public class FirstTipAuto extends LinearOpMode {
     private final Pose start = poseFactory.of(56, 8, -90);
     private final Pose path1 = poseFactory.of(12.1495, 91.2478, 90);
     private final Pose path1Control1 = poseFactory.of(28.5266, 35.709, 0);
-    public static float kV = 1 /6000f, kS = 0.03f, tg = 3300;
-    public static float kP=0.005f, kD=0, kI=0;
+    public static float kV = 1 /6000f, kS = 0.03f, tg = 3300, tgb = -400, tgs = 0;
+    public static float kPs=0.001125f, kDs=0.000006f, kIs=0;
+    public static float kPb=0.001f, kDb=0, kIb=0;
+    PIDCoefficents pdb = new PIDCoefficents(kPb, kIb, kDb);
+    PIDCalculate pdbc = new PIDCalculate(pdb);
     FeedForwardCoefs ff = new FeedForwardCoefs(kV, kS);
     FeedForwardCalculate ffc = new FeedForwardCalculate(ff);
-    PIDCoefficents pd = new PIDCoefficents(kP, kI, kD);
-    PIDCalculate pdc = new PIDCalculate(pd);
+    PIDCoefficents pds = new PIDCoefficents(kPs, kIs, kDs);
+    PIDCalculate pdss = new PIDCalculate(pds);
     public Command ShooterON(){
         return instant(() ->{
             ffc.setTarget(tg);
-            pdc.updateTarget(tg);
+            pdss.updateTarget(tg);
         });
     }
     public Command ShooterSTOP(){
         return instant(() ->{
             ffc.setTarget(0);
-            pdc.updateTarget(0);
+            pdss.updateTarget(0);
         });
     }
     public Command Zaxvat(){
@@ -64,11 +67,11 @@ public class FirstTipAuto extends LinearOpMode {
     }
     public  Command RezinkiDo(){
         return instant(()->
-                bridge.setPower(-0.6));
+                pdbc.updateTarget(tgb));
     }
     public Command Rezinkiposle(){
         return  instant(()->
-                bridge.setPower(0));
+                pdbc.updateTarget(0));
     }
 
     // Autonomous routine
@@ -107,11 +110,15 @@ public class FirstTipAuto extends LinearOpMode {
         while (opModeIsActive()) {
             ff.setkS(kS);
             ff.setkV(kV);
-            pd.setkD(kD);
-            pd.setkP(kP);
-            pd.setkI(kI);
+            pds.setkD(kDs);
+            pds.setkP(kPs);
+            pds.setkI(kIs);
             ffc.updateFeedCoefs(ff);
-            pdc.updateCoefs(pd);
+            pdss.updateCoefs(pds);
+            pdb.setkD(kDb);
+            pdb.setkP(kPb);
+            pdb.setkI(kIb);
+            pdbc.updateCoefs(pdb);
             follower.update();
             Scheduler.execute();
 
@@ -123,9 +130,12 @@ public class FirstTipAuto extends LinearOpMode {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
             }
-            pdc.updateCurrent((float) (zov.getVelocity()*60/28));
-            double ffcc = ffc.calculate() + pdc.calculate();
+            pdss.updateCurrent((float) (zov.getVelocity()*60/28));
+            double ffcc = ffc.calculate() + pdss.calculate();
+            pdbc.updateCurrent((float) (bridge.getVelocity()*60/28/5));
+            double bcc = pdbc.calculate();
             zov.setPower(ffcc);
+            bridge.setPower(bcc);
             telemetry.update();
         }
     }
