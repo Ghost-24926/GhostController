@@ -32,13 +32,15 @@ public class SecondTipAuto extends LinearOpMode {
 
     private Follower follower;
     DcMotorEx zov, bridge, sur;
-    public static float kV = 1 /6000f, kS = 0.03f, tg = 3300, tgb = -400;
+    public static float kV = 1 /6000f, kS = 0.03f, tg = 3100, tgb = -500;
     public static float kPs=0.001125f, kDs=0.000006f, kIs=0;
     public static float kPb=0.001f, kDb=0, kIb=0;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(59.6703, 132.9836, 90);
+    private final Pose point1 = poseFactory.of(59.6256, 127.052, 89.5682);
+    private final Pose path1Start = poseFactory.of(59.6256, 127.052, 90);
     private final Pose path1 = poseFactory.of(14.2744, 122.3488, 0);
     private final Pose path1Control1 = poseFactory.of(44.233, 109.6971, 0);
     PIDCoefficents pdb = new PIDCoefficents(kPb, kIb, kDb);
@@ -79,18 +81,20 @@ public class SecondTipAuto extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                waitMs(15000),
+                follow(follower, path1()),
                 ShooterON(),
                 waitMs(2000),
                 parallel(
                         ShooterON(),
                         RezinkiDo(),
                         Zaxvat(),
-                        waitMs(5000)
+                        waitMs(8000)
                 ),
                 ShooterSTOP(),
                 Rezinkiposle(),
                 NeZaxvat(),
-                follow(follower, path1())
+                follow(follower, path2())
 
         );
     }
@@ -141,8 +145,10 @@ public class SecondTipAuto extends LinearOpMode {
             telemetry.update();
         }
     }
-
     public Path path1() {
+        return Paths.line(start, point1).reverseTangent();
+    }
+    public Path path2() {
         return Paths.curve(start, path1Control1, path1).linear(start, path1);
     }
 }

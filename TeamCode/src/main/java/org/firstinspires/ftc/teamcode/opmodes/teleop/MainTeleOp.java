@@ -73,7 +73,7 @@ public class MainTeleOp extends LinearOpMode {
             Scheduler.execute();
             if(a == 0){
                 if(gamepad1.a){
-                    tg = 3300;
+                    tg = 2900;
 
                     a = 1;
                     sleep(200);
@@ -88,8 +88,8 @@ public class MainTeleOp extends LinearOpMode {
             }
             if (b == 0){
                 if (gamepad1.b){
-                    tgb = -400;
-                    tgs = (float) -0.6;
+                    tgb = -700;
+                    tgs = (float) -0.8;
                     b = 1;
                     sleep(200);
                 }

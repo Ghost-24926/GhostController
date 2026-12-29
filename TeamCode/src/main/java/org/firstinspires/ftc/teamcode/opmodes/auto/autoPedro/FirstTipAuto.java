@@ -34,9 +34,11 @@ public class FirstTipAuto extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 8, -90);
-    private final Pose path1 = poseFactory.of(12.1495, 91.2478, 90);
-    private final Pose path1Control1 = poseFactory.of(28.5266, 35.709, 0);
-    public static float kV = 1 /6000f, kS = 0.03f, tg = 3300, tgb = -400, tgs = 0;
+    private final Pose point1 = poseFactory.of(55.991, 13.078, 270);
+    private final Pose path2 = poseFactory.of(12.1495, 91.2478, 270);
+    private final Pose path2Control1 = poseFactory.of(28.5266, 35.709, 0);
+
+    public static float kV = 1 /6000f, kS = 0.03f, tg = 2900, tgb = -500, tgs = 0;
     public static float kPs=0.001125f, kDs=0.000006f, kIs=0;
     public static float kPb=0.001f, kDb=0, kIb=0;
     PIDCoefficents pdb = new PIDCoefficents(kPb, kIb, kDb);
@@ -77,18 +79,19 @@ public class FirstTipAuto extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                follow(follower, path1()),
                 ShooterON(),
                 waitMs(2000),
                 parallel(
                         ShooterON(),
                         RezinkiDo(),
                         Zaxvat(),
-                        waitMs(5000)
+                        waitMs(7000)
                 ),
                 ShooterSTOP(),
                 Rezinkiposle(),
                 NeZaxvat(),
-                follow(follower, path1())
+                follow(follower, path2())
 
         );
     }
@@ -141,7 +144,11 @@ public class FirstTipAuto extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        return Paths.line(start, point1).constant(point1);
+    }
+
+    public Path path2() {
+        return Paths.curve(point1, path2Control1, path2).constant(path2);
     }
 }
 
