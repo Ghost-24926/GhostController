@@ -13,7 +13,7 @@ import java.util.List;
 
 public class Base implements  Mechanism{
 
-    private DcMotor lf, rf, lb, rb, zov;
+    private DcMotor lf, rf, lb, rb;
     GoBildaPinpointDriver pc;
 
     List<HardwareDevice> devices = new ArrayList<>();
