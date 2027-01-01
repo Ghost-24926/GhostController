@@ -29,8 +29,8 @@ public class MainTeleOp extends LinearOpMode {
 
     private double zovPower, bridgePower;
 
-    int b = 0, a = 0;
-    public static float kV = 1 /6000f, kS = 0.03f, tg = 0, tgb = 0, tgs = 0;
+    int b = 0, a = 0, c = 0;
+    public static float kV = 1 /6000f, kS = 0.03f, tg = 0, tgb = 0, tgs = 0, tgSur = 0;
     public static float kPs=0.001125f, kDs=0.000006f, kIs=0;
     public static float kPb=0.001f, kDb=0, kIb=0;
     PIDCoefficents pdb = new PIDCoefficents(kPb, kIb, kDb);
@@ -56,13 +56,7 @@ public class MainTeleOp extends LinearOpMode {
         schedule(zov.run(() -> zovPower));
         schedule(siska.run(() -> tgs));
         schedule(bridge.run(() -> bridgePower));
-        schedule(sur.run(() -> {
-            if (gamepad1.y) {
-                return -0.16;
-            } else {
-                return 0;
-            }
-        }));
+        schedule(sur.run(() -> tgSur));
 
         while (opModeIsActive()) {
             ff.setkS(kS);
@@ -104,7 +98,19 @@ public class MainTeleOp extends LinearOpMode {
                     sleep(300);
                 }
             }
-
+            if (c == 0){
+                if (gamepad1.y){
+                    tgSur = (float) -0.16;
+                    c = 1;
+                    sleep(200);
+                }
+            }else{
+                if(gamepad1.y){
+                    tgSur = 0;
+                    c = 0;
+                    sleep(300);
+                }
+            }
             pdss.updateTarget(tg);
             ffc.setTarget(tg);
             pdbc.updateTarget(tgb);
